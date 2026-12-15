@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinManager Data Transfer</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:20px}
+.card{max-width:520px;margin:0 auto 18px;background:#1e293b;border-radius:14px;padding:20px}
+h1{font-size:20px;text-align:center}h2{font-size:16px;margin-top:0}
+label{display:block;font-size:13px;margin:12px 0 4px;color:#94a3b8}
+input{width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:16px}
+button{width:100%;margin-top:16px;padding:14px;border:0;border-radius:10px;background:#059669;color:#fff;font-size:16px;font-weight:600}
+button:disabled{background:#475569}
+#log{max-width:520px;margin:0 auto;background:#020617;border-radius:10px;padding:14px;font-size:14px;white-space:pre-wrap;min-height:60px}
+.note{font-size:13px;color:#94a3b8;text-align:center}
+</style></head><body>
+<h1>FinManager Data Transfer</h1>
+<p class="note">Password unga browser-la dhaan pogum, engayum save aagaadhu.</p>
+<div class="card"><h2>Step 1 — Data irukura account</h2>
+<label>Email</label><input id="e1" value="sooriyaalanthanujan1@gmail.com">
+<label>Password</label><input id="p1" type="password">
+<button id="b1">1. Data edukka</button></div>
+<div class="card"><h2>Step 2 — Correct email account</h2>
+<label>Email</label><input id="e2" value="sooriyapalanthanujan1@gmail.com">
+<label>Password</label><input id="p2" type="password">
+<button id="b2" disabled>2. Correct account-la save pannu</button></div>
+<div id="log">Ready.</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+      apiKey: "AIzaSyAzkrWk6QaZ2zXU0yKp0h2ajv052SXUVeU",
+      authDomain: "mymoneymanager-b5f11.firebaseapp.com",
+      databaseURL: "https://mymoneymanager-b5f11-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "mymoneymanager-b5f11",
+      storageBucket: "mymoneymanager-b5f11.firebasestorage.app",
+      messagingSenderId: "249820209967",
+      appId: "1:249820209967:web:738173e63fdb458ebdf7da",
+      measurementId: "G-G6WZRYGSJL"
+    };
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth(), db = firebase.firestore();
+const log = (t)=>{ document.getElementById('log').textContent += "\n" + t; };
+let saved = null, fromUid = null;
+document.getElementById('b1').onclick = async ()=>{
+  const e = document.getElementById('e1').value.trim(), p = document.getElementById('p1').value;
+  try{
+    const cred = await auth.signInWithEmailAndPassword(e,p);
+    fromUid = cred.user.uid;
+    saved = { personal_finance_records:[], active_loans:[] };
+    for (const col of Object.keys(saved)){
+      const snap = await db.collection('users').doc(fromUid).collection(col).get();
+      snap.forEach(d=> saved[col].push({id:d.id, data:d.data()}));
+      log(col + ": " + saved[col].length + " documents eduthachu");
+    }
+    await auth.signOut();
+    document.getElementById('b2').disabled = false;
+    log("Step 1 mudinjachu. Ippo Step 2 password pottu save pannunga.");
+  }catch(err){ log("Step 1 error: " + err.code); }
+};
+document.getElementById('b2').onclick = async ()=>{
+  const e = document.getElementById('e2').value.trim(), p = document.getElementById('p2').value;
+  try{
+    const cred = await auth.signInWithEmailAndPassword(e,p);
+    if (cred.user.uid === fromUid){ log("Error: rendu account-um onne. Step 2-la correct email podunga."); await auth.signOut(); return; }
+    let n = 0;
+    for (const col of Object.keys(saved)){
+      for (const doc of saved[col]){
+        await db.collection('users').doc(cred.user.uid).collection(col).doc(doc.id).set(doc.data);
+        n++;
+      }
+    }
+    await auth.signOut();
+    log("MUDINJACHU: " + n + " documents correct account-la save aayachu. FinManager-la correct email-la Sign In panni check pannunga.");
+  }catch(err){ log("Step 2 error: " + err.code); }
+};
+</script></body></html>
