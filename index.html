@@ -221,6 +221,16 @@
         font-size: 0.875rem !important;
       }
     }
+
+    /* Mobile-friendly: big tap targets + bottom quick-add bar space */
+    @media (max-width: 639px) {
+      body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+      .filter-btn { min-height: 44px; padding-top: 0.6rem; padding-bottom: 0.6rem; }
+      #tabIncomeBtn, #tabExpenseBtn, #tabLoanBtn { min-height: 48px; font-size: 0.85rem; }
+      form button[type="submit"], #authSubmitBtn { min-height: 50px; }
+      input, select, textarea { min-height: 46px; }
+      #mobileQuickBar button { min-height: 54px; }
+    }
   </style>
 </head>
 <body class="bg-stone-100 text-stone-800 dark:bg-slate-950 dark:text-slate-100 antialiased min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
@@ -371,7 +381,7 @@
       <div class="lg:col-span-5 space-y-4">
         
         <!-- Add Entry Box -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-stone-200 dark:border-slate-800 overflow-hidden">
+        <div id="addEntryBox" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-stone-200 dark:border-slate-800 overflow-hidden scroll-mt-20">
           <div class="flex border-b border-stone-200 dark:border-slate-800 bg-stone-50 dark:bg-slate-950/60 p-1.5 gap-1">
             <button id="tabIncomeBtn" onclick="switchFormTab('income')" class="flex-1 py-2 px-1 rounded-xl font-bold text-xs flex items-center justify-center gap-1 bg-emerald-600 text-white shadow-sm">
               <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Income
@@ -609,6 +619,14 @@
         </div>
       </div>
     </div>
+    <!-- Mobile quick-add bar -->
+    <nav id="mobileQuickBar" class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-stone-200 dark:border-slate-800 no-print" style="padding-bottom: env(safe-area-inset-bottom);">
+      <div class="grid grid-cols-3 gap-2 p-2">
+        <button onclick="mobileQuickAdd('income')" class="bg-emerald-600 text-white font-bold text-sm rounded-2xl py-3.5 flex items-center justify-center gap-1 shadow"><i data-lucide="plus-circle" class="w-5 h-5"></i> Income</button>
+        <button onclick="mobileQuickAdd('expense')" class="bg-amber-600 text-white font-bold text-sm rounded-2xl py-3.5 flex items-center justify-center gap-1 shadow"><i data-lucide="minus-circle" class="w-5 h-5"></i> Expense</button>
+        <button onclick="mobileQuickAdd('loan')" class="bg-rose-600 text-white font-bold text-sm rounded-2xl py-3.5 flex items-center justify-center gap-1 shadow"><i data-lucide="landmark" class="w-5 h-5"></i> Pay EMI</button>
+      </div>
+    </nav>
   </main>
 
   <!-- ADD / EDIT LOAN MODAL -->
@@ -1460,6 +1478,12 @@
     }
 
     function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+    function mobileQuickAdd(tab) {
+      switchFormTab(tab);
+      const box = document.getElementById('addEntryBox');
+      if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
 
     async function handleIncomeSubmit(e) {
       e.preventDefault();
